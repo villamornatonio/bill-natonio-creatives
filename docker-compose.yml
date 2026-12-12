@@ -1,0 +1,130 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: bill-natonio-postgres
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-bill_natonio}
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "${DB_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres} -d ${DB_DATABASE:-bill_natonio}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: bill-natonio-mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: bill-natonio-backend
+    environment:
+      APP_NAME: "Bill Natonio Creatives"
+      APP_ENV: local
+      APP_KEY: ${APP_KEY:?Generate APP_KEY before starting}
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8000
+      PORT: "8000"
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-bill_natonio}
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-secret}
+      DB_SSLMODE: prefer
+      CACHE_STORE: database
+      SESSION_DRIVER: database
+      SESSION_ENCRYPT: "false"
+      SESSION_SECURE_COOKIE: "false"
+      SESSION_HTTP_ONLY: "true"
+      SESSION_SAME_SITE: lax
+      QUEUE_CONNECTION: sync
+      LOG_CHANNEL: stderr
+      FRONTEND_URL: http://localhost:5173
+      FRONTEND_PRODUCTION_URL: http://localhost:5173
+      GALLERY_DISK: public
+      LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK: local
+      MAIL_MAILER: smtp
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      MAIL_USERNAME: ""
+      MAIL_PASSWORD: ""
+      MAIL_FROM_ADDRESS: hello@billnatonio.local
+      MAIL_FROM_NAME: "Bill Natonio Creatives"
+      MAIL_ADMIN_ADDRESS: admin@billnatonio.local
+      READINESS_TOKEN: local-readiness-token
+      CRON_SECRET: local-cron-secret
+    volumes:
+      - ./backend:/app
+      - backend_storage:/app/storage
+      - backend_vendor:/app/vendor
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  backend-scheduler:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: bill-natonio-scheduler
+    command: php artisan schedule:work
+    environment:
+      APP_NAME: "Bill Natonio Creatives"
+      APP_ENV: local
+      APP_KEY: ${APP_KEY:?Generate APP_KEY before starting}
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8000
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-bill_natonio}
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-secret}
+      CACHE_STORE: database
+      QUEUE_CONNECTION: sync
+      LOG_CHANNEL: stderr
+      CRON_SECRET: local-cron-secret
+    volumes:
+      - ./backend:/app
+      - backend_storage:/app/storage
+      - backend_vendor:/app/vendor
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: bill-natonio-frontend
+    environment:
+      VITE_API_URL: http://localhost:8000
+      VITE_SITE_URL: http://localhost:5173
+      VITE_RECAPTCHA_SITE_KEY: ""
+      VITE_ANALYTICS_ENABLED: "true"
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    ports:
+      - "5173:5173"
+    command: npm run dev -- --host 0.0.0.0
+
+volumes:
+  postgres_data:
+  backend_storage:
+  backend_vendor:
+  frontend_node_modules:

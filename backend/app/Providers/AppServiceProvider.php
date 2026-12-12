@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Providers;
+
+use App\Models\HomepageSection;
+use App\Models\HomepageSetting;
+use App\Models\GalleryCategory;
+use App\Models\GalleryImage;
+use App\Observers\HomepageSectionObserver;
+use App\Observers\HomepageSettingObserver;
+use App\Observers\GalleryObserver;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        //
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        // Register model observers
+        HomepageSection::observe(HomepageSectionObserver::class);
+        HomepageSetting::observe(HomepageSettingObserver::class);
+        GalleryCategory::observe(GalleryObserver::class);
+        GalleryImage::observe(GalleryObserver::class);
+
+        if (env('LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK')) {
+            config()->set(
+                'livewire.temporary_file_upload.disk',
+                env('LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK'),
+            );
+        }
+    }
+}

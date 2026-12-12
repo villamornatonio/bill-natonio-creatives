@@ -1,0 +1,16 @@
+{
+  "name": "Bill Natonio Creatives",
+  "short_name": "BNC",
+  "description": "Photography and visual storytelling by Bill Natonio.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#171714",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

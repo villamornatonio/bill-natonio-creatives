@@ -1,0 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap');
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Inter', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-heading: 'Poppins', 'Inter', sans-serif;
+    
+    --color-primary-50: rgb(240 253 250);
+    --color-primary-100: rgb(204 251 241);
+    --color-primary-200: rgb(153 246 228);
+    --color-primary-300: rgb(94 234 212);
+    --color-primary-400: rgb(45 212 191);
+    --color-primary-500: rgb(20 184 166);
+    --color-primary-600: rgb(13 148 136);
+    --color-primary-700: rgb(15 118 110);
+    --color-primary-800: rgb(12 74 90);
+    --color-primary-900: rgb(7 41 50);
+    --color-primary-950: rgb(4 26 32);
+}
+
+@layer base {
+    h1, h2, h3, h4, h5, h6 {
+        font-family: var(--font-heading);
+        font-weight: 700;
+        letter-spacing: -0.5px;
+    }
+}

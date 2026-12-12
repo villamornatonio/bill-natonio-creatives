@@ -1,0 +1,63 @@
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Node
+node_modules/
+dist/
+*.pnp
+.pnp.js
+
+# PHP/Laravel
+vendor/
+*.phar
+.php_cs
+.php_cs.cache
+phpstan.neon
+.phpunit.result.cache
+storage/
+bootstrap/cache/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Docker
+.docker/data/
+.env.docker
+
+# Build
+build/
+dist/
+out/
+
+# OS
+Thumbs.db
+.AppleDouble
+.LSOverride
+
+# Testing
+coverage/
+.nyc_output/
+
+# Cache
+.cache/
+.sass-cache/
+
+# Local tooling and data
+.venv/
+.session-files/
+backend/database/*.sqlite
+backend/database/*.sqlite-*
+*.pid
