@@ -133,6 +133,15 @@ php artisan deploy:validate
 - [ ] Social previews show `images/og-image.png`.
 - [ ] Test a real mobile viewport and keyboard navigation in the gallery.
 
+## Initial Content Migration
+
+- [ ] Back up the production database and Supabase Storage bucket.
+- [ ] Follow [PRODUCTION_CONTENT_MIGRATION.md](./PRODUCTION_CONTENT_MIGRATION.md).
+- [ ] Export local content and optionally users.
+- [ ] Run `site:sync-media` before importing database paths.
+- [ ] Run the production import in one transaction from trusted CI/release tooling.
+- [ ] Delete the snapshot file after verification.
+
 ## Current Performance Baseline
 
 - JavaScript: approximately 96 KB uncompressed, 35 KB gzip.

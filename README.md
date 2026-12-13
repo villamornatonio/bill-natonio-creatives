@@ -338,6 +338,10 @@ The complete, operator-ready checklist is available at
 [DEPLOYMENT_CHECKLIST.md](./DEPLOYMENT_CHECKLIST.md), including every frontend
 and backend environment variable, domain setup, migration order, and smoke test.
 
+For copying existing local homepage, gallery, user, and uploaded media content
+to Supabase production, follow
+[PRODUCTION_CONTENT_MIGRATION.md](./PRODUCTION_CONTENT_MIGRATION.md).
+
 ## 📊 Analytics
 
 Privacy-conscious first-party analytics track:
