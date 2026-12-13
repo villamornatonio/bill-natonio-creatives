@@ -208,8 +208,8 @@ All services run in Docker Compose:
 - Scheduler process for the same Laravel scheduled tasks
 
 The local stack deliberately uses the same FrankenPHP/Caddy image and Laravel
-runtime configuration as the Vercel backend. It uses Vercel-equivalent
-database-backed cache/session state, externalized mail, and upload URLs while
+runtime configuration as the Vercel backend. It uses database-backed sessions
+and shared cache-compatible state, externalized mail, and upload URLs while
 keeping Supabase and HTTPS as the documented local differences.
 
 The Docker runtime allows image uploads up to 20 MB per file. A native `php`
@@ -262,7 +262,7 @@ Create two Vercel projects:
    FrankenPHP `Dockerfile`, and container-service runtime.
 
 The backend is intentionally stateless. It uses Supabase PostgreSQL for durable
-application state, database-backed sessions/cache, and Supabase Storage for
+application state and sessions, Upstash Redis for cache/rate limits, and Supabase Storage for
 Filament uploads. Vercel Cron calls the authenticated analytics-prune endpoint;
 the project uses a synchronous queue because no durable asynchronous worker is
 assumed. If asynchronous jobs are added later, move them to Vercel Queues rather
@@ -278,11 +278,13 @@ APP_KEY=<stable-production-key>
 DB_CONNECTION=pgsql
 DB_URL=<pooled-supabase-postgres-url>
 DB_SSLMODE=require
-CACHE_STORE=database
+CACHE_STORE=redis
 SESSION_DRIVER=database
 SESSION_ENCRYPT=true
 SESSION_SECURE_COOKIE=true
 QUEUE_CONNECTION=sync
+REDIS_CLIENT=phpredis
+REDIS_URL=<rediss://default:<password>@<upstash-endpoint>:6379>
 GALLERY_DISK=supabase
 LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK=supabase
 SUPABASE_STORAGE_KEY=<s3-access-key>
@@ -296,6 +298,8 @@ MAIL_MAILER=<real-mail-provider>
 LOG_CHANNEL=stderr
 CRON_SECRET=<vercel-cron-secret>
 READINESS_TOKEN=<private-health-token>
+INITIAL_ADMIN_EMAIL=<initial-admin-email>
+INITIAL_ADMIN_PASSWORD=<one-time-initial-password>
 ```
 
 Vercel Cron uses the `CRON_SECRET` as the bearer token for
@@ -309,7 +313,14 @@ a trusted CI/release environment:
 ```bash
 php artisan deploy:validate
 php artisan migrate --force --isolated
+php artisan db:seed --class=DatabaseSeeder --force
 ```
+
+After the first successful seed, remove `INITIAL_ADMIN_PASSWORD` from Vercel.
+`DatabaseSeeder` is idempotent and creates/updates the initial admin only when
+`INITIAL_ADMIN_EMAIL` and `INITIAL_ADMIN_PASSWORD` are explicitly configured.
+For an exact copy of local edits and uploads, follow
+[PRODUCTION_CONTENT_MIGRATION.md](./PRODUCTION_CONTENT_MIGRATION.md).
 
 Do not run migrations from the Docker entrypoint or from every function instance.
 Use `backend/.env.production.example` as the required backend variable list.

@@ -67,8 +67,11 @@ class ValidateProductionConfig extends Command
         if (! config('app.cron_secret')) {
             $errors[] = 'CRON_SECRET is required for Vercel scheduled maintenance.';
         }
-        if (config('cache.default') === 'file' || config('cache.default') === 'array') {
-            $errors[] = 'Production cache must be shared between application instances.';
+        if (config('cache.default') !== 'redis') {
+            $errors[] = 'CACHE_STORE must be redis so production cache and rate limits use Upstash.';
+        }
+        if (! env('REDIS_URL') && ! env('REDIS_HOST')) {
+            $errors[] = 'REDIS_URL or REDIS_HOST is required for Upstash Redis.';
         }
 
         if (! $this->option('skip-connectivity')) {

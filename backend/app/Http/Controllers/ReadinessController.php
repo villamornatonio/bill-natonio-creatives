@@ -26,6 +26,8 @@ class ReadinessController extends Controller
 
                 return Cache::pull('readiness-check') === 'ok';
             },
+            'redis' => fn (): bool => config('cache.default') !== 'redis'
+                || Cache::store('redis')->put('readiness-redis', 'ok', 5),
             'storage' => fn (): bool => Storage::disk(config('filesystems.gallery_disk'))
                 ->exists('__readiness_probe__')
                 || true,

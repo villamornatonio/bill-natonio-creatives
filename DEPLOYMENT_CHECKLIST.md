@@ -39,7 +39,7 @@ DB_CONNECTION=pgsql
 DB_URL=<pooled Supabase PostgreSQL URL>
 DB_SSLMODE=require
 
-CACHE_STORE=database
+CACHE_STORE=redis
 SESSION_DRIVER=database
 SESSION_ENCRYPT=true
 SESSION_SECURE_COOKIE=true
@@ -47,6 +47,14 @@ SESSION_HTTP_ONLY=true
 SESSION_SAME_SITE=lax
 SESSION_EXPIRE_ON_CLOSE=true
 QUEUE_CONNECTION=sync
+
+REDIS_CLIENT=phpredis
+REDIS_URL=<rediss://default:<password>@<Upstash-endpoint>:6379>
+REDIS_PORT=6379
+REDIS_USERNAME=default
+REDIS_PASSWORD=<Upstash password if REDIS_URL is not used>
+REDIS_DB=0
+REDIS_CACHE_DB=1
 
 GALLERY_DISK=supabase
 LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK=supabase
@@ -76,6 +84,10 @@ LOG_LEVEL=warning
 CRON_SECRET=<private Vercel Cron bearer token>
 READINESS_TOKEN=<private readiness token>
 ANALYTICS_RETENTION_DAYS=90
+
+INITIAL_ADMIN_NAME="Bill Natonio"
+INITIAL_ADMIN_EMAIL=<production admin email>
+INITIAL_ADMIN_PASSWORD=<unique initial password>
 ```
 
 - [ ] `APP_KEY` is stable across deployments and differs between Production and
@@ -88,6 +100,9 @@ ANALYTICS_RETENTION_DAYS=90
 - [ ] Supabase Storage bucket is public for portfolio/homepage images.
 - [ ] Supabase Storage CORS permits the backend origin for uploads; public URLs
       remain readable by the frontend.
+- [ ] Create an Upstash Redis database and copy its `rediss://` connection URL.
+- [ ] Set `CACHE_STORE=redis`. Laravel cache and login/contact throttling use
+      Upstash; sessions remain in Supabase PostgreSQL.
 - [ ] Verify a real 20 MB image upload after deployment; the application limit is
       20 MB and PHP accepts 24 MB with a 28 MB POST request ceiling.
 
@@ -102,6 +117,19 @@ php artisan deploy:validate
 ```
 
 - [ ] Provision the first production admin with a unique password.
+- [ ] Set `INITIAL_ADMIN_EMAIL` and `INITIAL_ADMIN_PASSWORD`, then run the
+      idempotent initial seed:
+
+```bash
+php artisan db:seed --class=DatabaseSeeder --force
+```
+
+- [ ] Remove `INITIAL_ADMIN_PASSWORD` from Vercel after the seed succeeds.
+- [ ] The seeder creates/updates homepage settings, homepage sections, galleries,
+      sample gallery images, and the explicitly configured initial admin.
+- [ ] Re-running the default seed preserves existing IDs and avoids duplicate
+      homepage/gallery rows; snapshot import remains the preferred choice when
+      copying your exact local content.
 - [ ] Remove or rotate any default/local admin credential.
 - [ ] Do not run migrations in the container entrypoint.
 - [ ] Do not use SQLite in production.

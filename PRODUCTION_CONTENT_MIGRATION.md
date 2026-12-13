@@ -16,6 +16,19 @@ By default, the snapshot includes:
 With `--include-users`, it also includes administrator accounts and password
 hashes. If production already has a separate admin, omit this option.
 
+For a new empty production database, you may seed baseline content and the first
+admin instead:
+
+```bash
+INITIAL_ADMIN_EMAIL=you@example.com \
+INITIAL_ADMIN_PASSWORD='a-unique-strong-password' \
+php artisan db:seed --class=DatabaseSeeder --force
+```
+
+That seeder is repeatable and does not create a hard-coded account. Remove the
+password variable after seeding. The snapshot workflow below is the right
+option when you want production to exactly match changes and uploads from local.
+
 ## 1. Back up both environments
 
 Before replacing any production data:

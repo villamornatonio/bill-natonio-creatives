@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -15,11 +16,20 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->call(HomepageSeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $email = (string) env('INITIAL_ADMIN_EMAIL');
+        $password = (string) env('INITIAL_ADMIN_PASSWORD');
+
+        if ($email !== '' && $password !== '') {
+            User::updateOrCreate(
+                ['email' => strtolower($email)],
+                [
+                    'name' => (string) env('INITIAL_ADMIN_NAME', 'Admin'),
+                    'password' => Hash::make($password),
+                    'email_verified_at' => now(),
+                ],
+            );
+        }
     }
 }
