@@ -59,6 +59,7 @@
 
     <!-- Image Modal -->
     <ImageModal />
+    <CookieConsent />
   </div>
 </template>
 
@@ -77,6 +78,7 @@ import ContactForm from './components/ContactForm.vue'
 import Footer from './components/Footer.vue'
 import ImageModal from './components/ImageModal.vue'
 import ContentPage from './components/ContentPage.vue'
+import CookieConsent from './components/CookieConsent.vue'
 
 const homepage = ref(null)
 const loading = ref(true)

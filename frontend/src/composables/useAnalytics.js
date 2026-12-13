@@ -1,6 +1,7 @@
 const visitorStorageKey = 'bnc_visitor_id'
 const flushIntervalMs = 15_000
 const maximumBatchSize = 20
+let analyticsStarted = false
 
 const getVisitorId = () => {
   let visitorId = localStorage.getItem(visitorStorageKey)
@@ -14,20 +15,31 @@ const getVisitorId = () => {
 }
 
 export const startAnalytics = () => {
+  if (analyticsStarted) {
+    return
+  }
+
   if (
     import.meta.env.VITE_ANALYTICS_ENABLED === 'false'
     || navigator.doNotTrack === '1'
     || window.doNotTrack === '1'
+    || localStorage.getItem('bnc_cookie_consent') !== 'accepted'
   ) {
     return
   }
 
+  analyticsStarted = true
   const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000'
   const visitorId = getVisitorId()
   const queuedEvents = []
   let lastTrackedPath = ''
+  let active = true
 
   const trackPageView = () => {
+    if (!active) {
+      return
+    }
+
     const path = `${window.location.pathname}${window.location.hash}`
 
     if (path === lastTrackedPath) {
@@ -47,7 +59,7 @@ export const startAnalytics = () => {
   }
 
   const flush = async () => {
-    if (queuedEvents.length === 0) {
+    if (!active || queuedEvents.length === 0) {
       return
     }
 
@@ -75,14 +87,29 @@ export const startAnalytics = () => {
     }
   }
 
-  window.addEventListener('hashchange', trackPageView)
-  window.addEventListener('pagehide', flush)
-  document.addEventListener('visibilitychange', () => {
+  const handleVisibilityChange = () => {
     if (document.visibilityState === 'hidden') {
       flush()
     }
-  })
+  }
+  const handleConsentChange = (event) => {
+    if (!event.detail.accepted) {
+      active = false
+      analyticsStarted = false
+      queuedEvents.length = 0
+      window.removeEventListener('hashchange', trackPageView)
+      window.removeEventListener('pagehide', flush)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+      window.removeEventListener('analytics-consent-changed', handleConsentChange)
+      window.clearInterval(intervalId)
+    }
+  }
+
+  window.addEventListener('hashchange', trackPageView)
+  window.addEventListener('pagehide', flush)
+  document.addEventListener('visibilitychange', handleVisibilityChange)
+  window.addEventListener('analytics-consent-changed', handleConsentChange)
 
   trackPageView()
-  window.setInterval(flush, flushIntervalMs)
+  const intervalId = window.setInterval(flush, flushIntervalMs)
 }

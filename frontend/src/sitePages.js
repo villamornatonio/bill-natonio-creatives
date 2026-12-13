@@ -74,7 +74,7 @@ export const sitePages = {
       },
       {
         title: 'Cookies and local storage',
-        body: 'An anonymous visitor identifier is stored in local browser storage for daily unique-visitor counting. The site respects browser Do Not Track settings. Google reCAPTCHA is used to protect the contact form and is subject to Google’s privacy terms.',
+        body: 'Required browser storage may be used for security and site functionality. Anonymous analytics uses a visitor identifier only after consent is accepted. Visitors can reject or later change analytics consent through Cookie settings. The site also respects browser Do Not Track settings. Google reCAPTCHA protects the contact form and is subject to Google’s privacy terms.',
       },
       {
         title: 'Email and retention',

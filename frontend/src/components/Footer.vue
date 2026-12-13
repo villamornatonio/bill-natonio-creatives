@@ -29,6 +29,7 @@
         <a href="/faq">FAQs</a>
         <a href="/privacy-policy">Privacy policy</a>
         <a href="/terms">Terms of use</a>
+        <button type="button" class="footer-cookie-button" @click="openCookiePreferences">Cookie settings</button>
       </div>
       <div>
         <h4>Let's connect</h4>
@@ -82,4 +83,8 @@ const footer = computed(() =>
 )
 const locationText = computed(() => footer.value.location_text || 'Auckland, New Zealand')
 const availabilityText = computed(() => footer.value.availability_text || 'Available for travel')
+
+const openCookiePreferences = () => {
+  window.dispatchEvent(new CustomEvent('cookie-preferences-open'))
+}
 </script>

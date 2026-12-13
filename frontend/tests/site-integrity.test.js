@@ -117,3 +117,14 @@ test('system error pages are branded, noindex-ready, and lead home', () => {
   assert.equal(validSitePaths.includes('/500'), false)
   assert.equal(validSitePaths.includes('/maintenance'), false)
 })
+
+test('analytics requires explicit cookie consent before creating visitor storage', async () => {
+  const analytics = await readFile(join(root, 'src/composables/useAnalytics.js'), 'utf8')
+  const consent = await readFile(join(root, 'src/composables/useCookieConsent.js'), 'utf8')
+  const main = await readFile(join(root, 'src/main.js'), 'utf8')
+
+  assert.match(analytics, /bnc_cookie_consent/)
+  assert.match(analytics, /!== 'accepted'/)
+  assert.match(consent, /removeItem\(visitorStorageKey\)/)
+  assert.doesNotMatch(main, /startAnalytics\(\)/)
+})
