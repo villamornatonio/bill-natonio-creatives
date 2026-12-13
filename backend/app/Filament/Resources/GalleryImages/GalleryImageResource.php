@@ -48,7 +48,7 @@ class GalleryImageResource extends Resource
                 ->directory('portfolio/images')
                 ->visibility('public')
                 ->imageEditor()
-                ->maxSize(10240)
+                ->maxSize(20480)
                 ->automaticallyResizeImagesToWidth('2400')
                 ->automaticallyResizeImagesToHeight('2400')
                 ->automaticallyResizeImagesMode('contain')

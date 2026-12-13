@@ -88,6 +88,8 @@ ANALYTICS_RETENTION_DAYS=90
 - [ ] Supabase Storage bucket is public for portfolio/homepage images.
 - [ ] Supabase Storage CORS permits the backend origin for uploads; public URLs
       remain readable by the frontend.
+- [ ] Verify a real 20 MB image upload after deployment; the application limit is
+      20 MB and PHP accepts 24 MB with a 28 MB POST request ceiling.
 
 ## Database and First Admin
 

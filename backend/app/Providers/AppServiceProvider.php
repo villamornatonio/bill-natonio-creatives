@@ -26,6 +26,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        config()->set('livewire.temporary_file_upload.rules', [
+            'required',
+            'file',
+            'max:20480',
+        ]);
+
         // Register model observers
         HomepageSection::observe(HomepageSectionObserver::class);
         HomepageSetting::observe(HomepageSettingObserver::class);

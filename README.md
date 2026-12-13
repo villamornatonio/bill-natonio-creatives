@@ -212,6 +212,10 @@ runtime configuration as the Vercel backend. It uses Vercel-equivalent
 database-backed cache/session state, externalized mail, and upload URLs while
 keeping Supabase and HTTPS as the documented local differences.
 
+The Docker runtime allows image uploads up to 20 MB per file. A native `php`
+installation may use a lower `upload_max_filesize`; use `./start.sh` for the
+production-parity upload configuration.
+
 Start and verify:
 
 ```bash

@@ -48,7 +48,7 @@ class GalleryCategoryResource extends Resource
                 ->directory('portfolio/covers')
                 ->visibility('public')
                 ->imageEditor()
-                ->maxSize(10240)
+                ->maxSize(20480)
                 ->automaticallyResizeImagesToWidth('1600')
                 ->automaticallyResizeImagesToHeight('1600')
                 ->automaticallyResizeImagesMode('contain')
