@@ -225,35 +225,93 @@ img {
 }
 
 .pricing-section {
-  background: var(--cream);
+  padding-top: 90px;
+  padding-bottom: 100px;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.94), rgb(255 255 255 / 0.94)),
+    radial-gradient(circle at 50% 0, rgb(217 181 46 / 0.22), transparent 48%);
+}
+
+.pricing-intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 40px;
+  max-width: 1160px;
+  margin: 0 auto 28px;
+}
+
+.pricing-intro .eyebrow {
+  margin-bottom: 12px;
+  color: #8a741e;
+}
+
+.pricing-intro h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(34px, 5vw, 54px);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+.pricing-kicker {
+  max-width: 250px;
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  line-height: 1.7;
+  text-align: right;
+  text-transform: uppercase;
 }
 
 .pricing-description {
-  max-width: 620px;
-  margin: -6px 0 30px;
+  max-width: 680px;
+  margin: 0 auto 48px;
   color: var(--muted);
-  font-size: 12px;
-  line-height: 1.8;
+  font-size: 13px;
+  line-height: 1.9;
+  text-align: center;
 }
 
 .pricing-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: 22px;
+  max-width: 1160px;
+  margin: auto;
 }
 
 .pricing-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--line);
-  background: #fff;
-  padding: 30px;
+  min-height: 480px;
+  border: 1px solid #e4e0d6;
+  background: rgb(255 255 255 / 0.92);
+  padding: 46px 36px 34px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.pricing-card:hover {
+  border-color: #cfc5a8;
+  box-shadow: 0 22px 48px rgb(32 33 31 / 0.08);
+  transform: translateY(-4px);
 }
 
 .pricing-card-featured {
-  border-top: 3px solid var(--accent);
-  box-shadow: 0 14px 34px rgb(32 33 31 / 0.08);
+  border-color: #b89a38;
+  background: #1d1e1a;
+  color: #fff;
+  box-shadow: 0 24px 60px rgb(32 33 31 / 0.16);
+  transform: translateY(-10px);
+}
+
+.pricing-card-featured:hover {
+  border-color: var(--accent);
+  box-shadow: 0 30px 70px rgb(32 33 31 / 0.22);
+  transform: translateY(-14px);
 }
 
 .pricing-featured-label {
@@ -267,32 +325,43 @@ img {
   text-transform: uppercase;
 }
 
+.pricing-card-number {
+  margin-bottom: 34px;
+  color: #b8b8ae;
+  font-family: var(--serif);
+  font-size: 12px;
+  font-style: italic;
+}
+
 .pricing-card h3 {
-  margin: 0 0 14px;
-  font-size: 16px;
-  letter-spacing: 0.08em;
+  margin: 0 0 20px;
+  font-family: var(--serif);
+  font-size: 27px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
   text-transform: uppercase;
 }
 
 .pricing-price {
   display: block;
-  margin-bottom: 14px;
+  margin-bottom: 20px;
   font-family: var(--serif);
-  font-size: 28px;
+  font-size: 34px;
   font-weight: 500;
+  letter-spacing: -0.025em;
 }
 
 .pricing-card > p {
-  min-height: 48px;
+  min-height: 66px;
   color: var(--muted);
-  font-size: 11px;
-  line-height: 1.75;
+  font-size: 12px;
+  line-height: 1.85;
 }
 
 .pricing-card ul {
   display: grid;
-  gap: 9px;
-  margin: 20px 0 28px;
+  gap: 12px;
+  margin: 26px 0 34px;
   padding: 0;
   list-style: none;
 }
@@ -302,12 +371,33 @@ img {
   padding-bottom: 9px;
   color: #4d4f49;
   font-size: 10px;
+  line-height: 1.5;
+}
+
+.pricing-card li span {
+  margin-right: 9px;
+  color: var(--accent);
+}
+
+.pricing-card-featured .pricing-card-number,
+.pricing-card-featured > p,
+.pricing-card-featured li {
+  color: #c9c9c1;
+}
+
+.pricing-card-featured li {
+  border-bottom-color: rgb(255 255 255 / 0.1);
 }
 
 .pricing-card .btn {
-  width: fit-content;
+  width: 100%;
   margin-top: auto;
   border-color: var(--ink);
+}
+
+.pricing-card-featured .btn {
+  border-color: var(--accent);
+  color: #fff;
 }
 
 .section-head {
@@ -1060,8 +1150,39 @@ img {
 }
 
 @media (max-width: 760px) {
+  .pricing-section {
+    padding-top: 64px;
+    padding-bottom: 70px;
+  }
+
+  .pricing-intro {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .pricing-kicker {
+    text-align: left;
+  }
+
+  .pricing-description {
+    margin-bottom: 30px;
+    text-align: left;
+  }
+
   .pricing-grid {
     grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .pricing-card {
+    min-height: auto;
+    padding: 34px 28px 30px;
+  }
+
+  .pricing-card-featured,
+  .pricing-card-featured:hover {
+    transform: none;
   }
 
   .cookie-banner {
