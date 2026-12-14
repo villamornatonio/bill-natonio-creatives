@@ -21,6 +21,9 @@ class ImportSiteSnapshot extends Command
         'homepage_sections',
         'gallery_categories',
         'gallery_images',
+        'pricing_packages',
+        'bookings',
+        'booking_payments',
         'users',
     ];
 

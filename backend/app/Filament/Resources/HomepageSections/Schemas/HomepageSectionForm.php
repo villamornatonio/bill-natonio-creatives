@@ -33,6 +33,7 @@ class HomepageSectionForm
                             ->options([
                                 'hero' => 'Hero',
                                 'portfolio_categories' => 'Portfolio categories',
+                                'pricing' => 'Pricing packages',
                                 'about' => 'About',
                                 'latest_stories' => 'Latest stories',
                                 'instagram_gallery' => 'Instagram gallery',
@@ -105,6 +106,17 @@ class HomepageSectionForm
                             ->addActionLabel('Add statistic'),
                         TextInput::make('button_text'),
                         TextInput::make('button_url'),
+                    ]),
+                Section::make('Pricing section')
+                    ->statePath('content')
+                    ->visible(fn (Get $get): bool => $get('section_type') === 'pricing')
+                    ->schema([
+                        TextInput::make('heading')->required(),
+                        Textarea::make('description')->rows(3)->columnSpanFull(),
+                        \Filament\Forms\Components\Placeholder::make('pricing_notice')
+                            ->label('Packages')
+                            ->content('Manage package names, prices, features, visibility, and order in Pricing Packages.')
+                            ->columnSpanFull(),
                     ]),
                 Section::make('Latest stories')
                     ->statePath('content')

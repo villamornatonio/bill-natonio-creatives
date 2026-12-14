@@ -349,6 +349,16 @@ The complete, operator-ready checklist is available at
 [DEPLOYMENT_CHECKLIST.md](./DEPLOYMENT_CHECKLIST.md), including every frontend
 and backend environment variable, domain setup, migration order, and smoke test.
 
+### Bookings and pricing
+
+- Manage client bookings, event dates, locations, packages, deposits, and
+  installment payments under **Admin → Bookings**.
+- Revenue is calculated from actual recorded payment dates; booking value and
+  outstanding balances are calculated separately.
+- Public package cards are managed under **Admin → Pricing Packages** and shown
+  through the homepage's Pricing section.
+- Private booking and payment data is never exposed by the public API.
+
 For copying existing local homepage, gallery, user, and uploaded media content
 to Supabase production, follow
 [PRODUCTION_CONTENT_MIGRATION.md](./PRODUCTION_CONTENT_MIGRATION.md).

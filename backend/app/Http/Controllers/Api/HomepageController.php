@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\HomepageSection;
 use App\Models\HomepageSetting;
 use App\Models\GalleryCategory;
+use App\Models\PricingPackage;
 use App\Support\StorageUrl;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
@@ -34,6 +35,7 @@ class HomepageController extends Controller
             'settings' => $this->getSettings(),
             'sections' => $this->getSections(),
             'portfolio_galleries' => $this->getPortfolioGalleries(),
+            'pricing_packages' => $this->getPricingPackages(),
         ];
 
         // Cache for 1 hour
@@ -156,6 +158,15 @@ class HomepageController extends Controller
                 ])->all(),
             ])
             ->all();
+    }
+
+    private function getPricingPackages(): array
+    {
+        return PricingPackage::query()
+            ->where('is_visible', true)
+            ->orderBy('sort_order')
+            ->get(['id', 'name', 'price_label', 'description', 'features', 'is_featured'])
+            ->toArray();
     }
 
     /**

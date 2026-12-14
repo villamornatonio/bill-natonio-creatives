@@ -152,6 +152,11 @@ php artisan db:seed --class=DatabaseSeeder --force
 - [ ] `GET /up` returns 200.
 - [ ] Private `GET /api/ready` returns 200 with the readiness token.
 - [ ] Admin login succeeds and failed attempts are throttled.
+- [ ] Create a test booking, add a deposit/payment, and verify paid and remaining
+      balance values.
+- [ ] Verify the Revenue page totals match the payment records.
+- [ ] Verify pricing packages render on the homepage and remain independently
+      hideable from private bookings.
 - [ ] Homepage, galleries, uploads, contact submission, and both emails work.
 - [ ] Vercel Cron endpoint executes with the configured bearer token.
 - [ ] `/services`, `/faq`, `/privacy-policy`, and `/terms` have correct raw HTML
@@ -166,6 +171,8 @@ php artisan db:seed --class=DatabaseSeeder --force
 - [ ] Back up the production database and Supabase Storage bucket.
 - [ ] Follow [PRODUCTION_CONTENT_MIGRATION.md](./PRODUCTION_CONTENT_MIGRATION.md).
 - [ ] Export local content and optionally users.
+- [ ] Confirm the snapshot includes bookings, payment records, and pricing
+      packages when an exact business-data copy is intended.
 - [ ] Run `site:sync-media` before importing database paths.
 - [ ] Run the production import in one transaction from trusted CI/release tooling.
 - [ ] Delete the snapshot file after verification.

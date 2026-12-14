@@ -26,6 +26,11 @@
         :loading="loading"
       />
 
+      <Pricing
+        v-if="hasHomepageSection(homepage, 'pricing')"
+        :homepage="homepage"
+      />
+
       <!-- Latest Stories -->
       <LatestStories
         v-if="hasHomepageSection(homepage, 'latest_stories')"
@@ -79,6 +84,7 @@ import Footer from './components/Footer.vue'
 import ImageModal from './components/ImageModal.vue'
 import ContentPage from './components/ContentPage.vue'
 import CookieConsent from './components/CookieConsent.vue'
+import Pricing from './components/Pricing.vue'
 
 const homepage = ref(null)
 const loading = ref(true)

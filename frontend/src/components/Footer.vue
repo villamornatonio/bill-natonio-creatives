@@ -12,6 +12,7 @@
         <a href="/">Home</a>
         <a v-if="hasHomepageSection(homepage, 'portfolio_categories')" href="/#portfolio">Portfolio</a>
         <a v-if="hasHomepageSection(homepage, 'about')" href="/#about">About</a>
+        <a v-if="hasHomepageSection(homepage, 'pricing')" href="/#pricing">Pricing</a>
         <a v-if="hasHomepageSection(homepage, 'latest_stories')" href="/#stories">Blog</a>
         <a href="/#contact">Contact</a>
       </div>

@@ -1,6 +1,6 @@
 # Migrate Local Content to Production
 
-This process copies the website content you created locally into the production
+This process copies the website and booking content you created locally into the production
 Supabase database and Storage bucket. It does **not** copy analytics or contact
 messages, because they are environment-specific operational records.
 
@@ -12,6 +12,8 @@ By default, the snapshot includes:
 - Homepage section content
 - Portfolio gallery categories
 - Portfolio gallery images and metadata
+- Pricing packages
+- Bookings and payment records
 
 With `--include-users`, it also includes administrator accounts and password
 hashes. If production already has a separate admin, omit this option.

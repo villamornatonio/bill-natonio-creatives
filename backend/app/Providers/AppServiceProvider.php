@@ -6,6 +6,7 @@ use App\Models\HomepageSection;
 use App\Models\HomepageSetting;
 use App\Models\GalleryCategory;
 use App\Models\GalleryImage;
+use App\Models\PricingPackage;
 use App\Observers\HomepageSectionObserver;
 use App\Observers\HomepageSettingObserver;
 use App\Observers\GalleryObserver;
@@ -37,6 +38,7 @@ class AppServiceProvider extends ServiceProvider
         HomepageSetting::observe(HomepageSettingObserver::class);
         GalleryCategory::observe(GalleryObserver::class);
         GalleryImage::observe(GalleryObserver::class);
+        PricingPackage::observe(GalleryObserver::class);
 
         if (env('LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK')) {
             config()->set(

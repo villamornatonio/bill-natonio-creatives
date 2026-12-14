@@ -6,6 +6,7 @@ use App\Models\HomepageSection;
 use App\Models\HomepageSetting;
 use App\Models\GalleryCategory;
 use App\Models\GalleryImage;
+use App\Models\PricingPackage;
 use Illuminate\Database\Seeder;
 
 class HomepageSeeder extends Seeder
@@ -60,6 +61,35 @@ class HomepageSeeder extends Seeder
             ['key' => 'location'],
             ['value' => 'Auckland, New Zealand', 'type' => 'string']
         );
+
+        foreach ([
+            [
+                'name' => 'Essential',
+                'price_label' => 'From NZ$1,500',
+                'description' => 'A focused photography session for a smaller story or intimate occasion.',
+                'features' => ['Consultation', 'Location guidance', 'Edited high-resolution gallery'],
+                'is_featured' => false,
+            ],
+            [
+                'name' => 'Signature',
+                'price_label' => 'From NZ$2,800',
+                'description' => 'A complete collection for couples, weddings, and meaningful milestones.',
+                'features' => ['Planning consultation', 'Extended coverage', 'Online gallery', 'Print release for personal use'],
+                'is_featured' => true,
+            ],
+            [
+                'name' => 'Full Story',
+                'price_label' => 'Custom quote',
+                'description' => 'Extended coverage and visual storytelling tailored to larger or multi-day events.',
+                'features' => ['Custom coverage plan', 'Second location or day', 'Priority editing', 'Travel options available'],
+                'is_featured' => false,
+            ],
+        ] as $index => $package) {
+            PricingPackage::updateOrCreate(
+                ['name' => $package['name']],
+                [...$package, 'sort_order' => ($index + 1) * 10, 'is_visible' => true],
+            );
+        }
 
         // Hero section
         HomepageSection::updateOrCreate(
@@ -191,6 +221,21 @@ class HomepageSeeder extends Seeder
                 'sort_order' => 30,
                 'is_visible' => HomepageSection::where('section_key', 'about')->value('is_visible') ?? true,
             ]
+        );
+
+        HomepageSection::updateOrCreate(
+            ['section_key' => 'pricing'],
+            [
+                'section_type' => 'pricing',
+                'title' => 'Pricing',
+                'content' => [
+                    'heading' => 'Photography packages',
+                    'description' => 'Every story is different. These starting points can be tailored after we discuss your date, locations, and coverage needs.',
+                    'is_visible' => true,
+                ],
+                'sort_order' => 35,
+                'is_visible' => HomepageSection::where('section_key', 'pricing')->value('is_visible') ?? true,
+            ],
         );
 
         // Portfolio categories section

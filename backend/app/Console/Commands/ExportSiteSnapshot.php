@@ -18,6 +18,9 @@ class ExportSiteSnapshot extends Command
         'homepage_sections',
         'gallery_categories',
         'gallery_images',
+        'pricing_packages',
+        'bookings',
+        'booking_payments',
     ];
 
     public function handle(): int
