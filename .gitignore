@@ -61,3 +61,5 @@ coverage/
 backend/database/*.sqlite
 backend/database/*.sqlite-*
 *.pid
+.vercel
+.env*

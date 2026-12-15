@@ -1,10 +1,3 @@
-FROM node:22-alpine AS assets
-
-WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci
-COPY . .
-RUN npm run build
 
 FROM dunglas/frankenphp:1-php8.4-bookworm AS base
 
@@ -13,10 +6,13 @@ RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
 
 WORKDIR /app
 
+# Install Composer dependencies first
 FROM base AS dependencies
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
 COPY composer.json composer.lock ./
+
 RUN composer install \
     --no-dev \
     --no-interaction \
@@ -26,7 +22,7 @@ RUN composer install \
     --prefer-dist
 
 COPY . .
-COPY --from=assets /app/public/build ./public/build
+
 RUN mkdir -p \
         storage/framework/cache \
         storage/framework/sessions \
@@ -34,9 +30,28 @@ RUN mkdir -p \
         bootstrap/cache \
     && composer dump-autoload --no-dev --classmap-authoritative
 
+# Build frontend assets with Filament available
+FROM node:22-bookworm-slim AS assets
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY --from=dependencies /app/vendor ./vendor
+COPY --from=dependencies /app/resources ./resources
+COPY --from=dependencies /app/public ./public
+COPY --from=dependencies /app/bootstrap ./bootstrap
+COPY vite.config.js ./
+
+RUN npm run build
+
+# Final production image
 FROM base AS runtime
 
 COPY --from=dependencies --chown=www-data:www-data /app /app
+COPY --from=assets --chown=www-data:www-data /app/public/build ./public/build
+
 COPY --chown=www-data:www-data Caddyfile /etc/frankenphp/Caddyfile
 COPY --chown=www-data:www-data docker/production.ini "$PHP_INI_DIR/conf.d/production-uploads.ini"
 
