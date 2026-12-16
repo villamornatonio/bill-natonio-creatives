@@ -16,7 +16,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(HomepageSeeder::class);
+        // $this->call(HomepageSeeder::class);
 
         $email = (string) env('INITIAL_ADMIN_EMAIL');
         $password = (string) env('INITIAL_ADMIN_PASSWORD');
