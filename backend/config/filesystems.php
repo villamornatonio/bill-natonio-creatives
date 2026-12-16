@@ -66,7 +66,7 @@ return [
             'key' => env('SUPABASE_STORAGE_KEY'),
             'secret' => env('SUPABASE_STORAGE_SECRET'),
             'region' => env('SUPABASE_STORAGE_REGION', 'auto'),
-            'bucket' => env('SUPABASE_STORAGE_BUCKET', 'bill-natonio'),
+            'bucket' => env('SUPABASE_STORAGE_BUCKET', 'billnatonio'),
             'url' => env('SUPABASE_STORAGE_URL'),
             'endpoint' => env('SUPABASE_STORAGE_ENDPOINT'),
             'use_path_style_endpoint' => true,
