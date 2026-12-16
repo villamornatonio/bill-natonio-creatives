@@ -72,5 +72,5 @@ ENV PORT=80 \
 
 USER www-data
 
-CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
-#CMD ["sh", "-c", "php artisan deploy:validate && php artisan migrate --force --isolated && php artisan db:seed --class=DatabaseSeeder --force && exec frankenphp run --config /etc/frankenphp/Caddyfile"]
+#CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
+CMD ["sh", "-c", "php artisan deploy:validate && php artisan migrate --force --isolated && php artisan db:seed --class=DatabaseSeeder --force && exec frankenphp run --config /etc/frankenphp/Caddyfile"]
