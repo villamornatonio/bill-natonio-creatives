@@ -1,13 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-
-  "buildCommand": "php artisan deploy:validate && php artisan migrate --force --isolated && php artisan db:seed --class=DatabaseSeeder --force",
-
   "services": {
     "app": {
       "root": ".",
       "entrypoint": "Dockerfile",
-      "runtime": "container"
+      "runtime": "container",
+      "buildCommand": "php artisan deploy:validate && php artisan migrate --force --isolated && php artisan db:seed --class=DatabaseSeeder --force"
     }
   },
   "rewrites": [
