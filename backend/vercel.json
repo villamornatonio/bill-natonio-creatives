@@ -4,17 +4,11 @@
     "app": {
       "root": ".",
       "entrypoint": "Dockerfile",
-      "runtime": "container",
-      "buildCommand": "php artisan deploy:validate && php artisan migrate --force --isolated && php artisan db:seed --class=DatabaseSeeder --force"
+      "runtime": "container"
     }
   },
   "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": {
-        "service": "app"
-      }
-    }
+    { "source": "/(.*)", "destination": { "service": "app" } }
   ],
   "crons": [
     {
