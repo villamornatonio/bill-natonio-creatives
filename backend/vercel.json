@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+
+  "buildCommand": "php artisan deploy:validate && php artisan migrate --force --isolated && php artisan db:seed --class=DatabaseSeeder --force",
+
   "services": {
     "app": {
       "root": ".",
@@ -8,7 +11,12 @@
     }
   },
   "rewrites": [
-    { "source": "/(.*)", "destination": { "service": "app" } }
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "app"
+      }
+    }
   ],
   "crons": [
     {
