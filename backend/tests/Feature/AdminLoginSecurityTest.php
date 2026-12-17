@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
-use App\Security\AdminLoginThrottle;
 use App\Http\Middleware\SecurityHeaders;
+use App\Models\User;
+use App\Security\AdminLoginThrottle;
+use Filament\Facades\Filament;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Facades\RateLimiter;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
 class AdminLoginSecurityTest extends TestCase
@@ -14,7 +16,7 @@ class AdminLoginSecurityTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        RateLimiter::clear('admin-login:' . hash('sha256', 'admin@example.com|127.0.0.1'));
+        RateLimiter::clear('admin-login:'.hash('sha256', 'admin@example.com|127.0.0.1'));
     }
 
     public function test_admin_login_is_throttled_per_email_and_ip(): void
@@ -60,7 +62,7 @@ class AdminLoginSecurityTest extends TestCase
         $request = Request::create('https://example.test/admin/login');
         $response = app(SecurityHeaders::class)->handle(
             $request,
-            fn (): Response => new Response(),
+            fn (): Response => new Response,
         );
 
         $this->assertTrue($request->isSecure());
@@ -68,5 +70,14 @@ class AdminLoginSecurityTest extends TestCase
             'max-age=31536000; includeSubDomains',
             $response->headers->get('Strict-Transport-Security'),
         );
+    }
+
+    public function test_users_can_access_the_admin_panel_in_production(): void
+    {
+        $user = new User;
+        $panel = Filament::getPanel('admin');
+
+        $this->assertNotNull($panel);
+        $this->assertTrue($user->canAccessPanel($panel));
     }
 }
