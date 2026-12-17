@@ -30,3 +30,9 @@ for (const key of ['VITE_API_URL', 'VITE_SITE_URL']) {
     process.exit(1)
   }
 }
+
+const apiUrl = new URL(process.env.VITE_API_URL)
+if (!apiUrl.hostname.endsWith('.laravel.cloud') || apiUrl.pathname !== '/' || apiUrl.search || apiUrl.hash) {
+  console.error('VITE_API_URL must be a Laravel Cloud origin such as https://billnatonioapi.laravel.cloud.')
+  process.exit(1)
+}

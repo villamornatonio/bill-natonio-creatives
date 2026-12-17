@@ -272,7 +272,7 @@ Backend Laravel Cloud environment variables must include:
 ```env
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://api.billnatonio.photo
+APP_URL=https://billnatonioapi.laravel.cloud
 APP_KEY=<stable-production-key>
 DB_CONNECTION=pgsql
 DB_URL=<pooled-supabase-postgres-url>
@@ -338,7 +338,7 @@ Use `backend/.env.production.example` as the required backend variable list.
 Configure the Vercel project with the `frontend/` directory as its root and set:
 
 ```env
-VITE_API_URL=https://api.billnatonio.photo
+VITE_API_URL=https://billnatonioapi.laravel.cloud
 VITE_SITE_URL=https://billnatonio.photo
 VITE_RECAPTCHA_SITE_KEY=<public-recaptcha-v3-site-key>
 VITE_ANALYTICS_ENABLED=true

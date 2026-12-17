@@ -19,7 +19,7 @@ PHP runtime and the backend Vercel configuration has been removed.
 - [ ] Select PHP 8.4 to match the production image used during local validation.
 - [ ] Enable the Scheduler on the App cluster after the first deploy.
 - [ ] Configure `/up` as the startup/readiness health check path.
-- [ ] Add `api.billnatonio.photo` as the production custom domain.
+- [ ] Use Laravel Cloud's generated application origin for the backend.
 
 Build command:
 
@@ -50,7 +50,7 @@ operator checklist. Laravel Cloud should have:
 APP_NAME="Bill Natonio Creatives"
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://api.billnatonio.photo
+APP_URL=https://billnatonioapi.laravel.cloud
 APP_KEY=<stable Laravel production key>
 
 FRONTEND_URL=https://billnatonio.photo
@@ -120,16 +120,14 @@ injects its connection variables. Remove the corresponding `DB_URL` or
 Keep the existing Vercel frontend project rooted at `frontend/`:
 
 ```env
-VITE_API_URL=https://api.billnatonio.photo
+VITE_API_URL=https://billnatonioapi.laravel.cloud
 VITE_SITE_URL=https://billnatonio.photo
 VITE_RECAPTCHA_SITE_KEY=<Google reCAPTCHA v3 public site key>
 VITE_ANALYTICS_ENABLED=true
 ```
 
-- [ ] Update `VITE_API_URL` before the frontend production build if the Laravel
-      Cloud temporary URL is used for smoke testing.
-- [ ] Redeploy the frontend after pointing `api.billnatonio.photo` to Laravel
-      Cloud.
+- [ ] Keep `VITE_API_URL` set to the Laravel Cloud application origin.
+- [ ] Redeploy the frontend whenever the Laravel Cloud origin changes.
 
 ## Database and First Admin
 
@@ -144,8 +142,7 @@ VITE_ANALYTICS_ENABLED=true
 ## Domains and DNS
 
 - [ ] Keep `billnatonio.photo` on Vercel.
-- [ ] Point `api.billnatonio.photo` to Laravel Cloud using the origin records
-      shown in Laravel Cloud's domain settings.
+- [ ] Keep the backend on its Laravel Cloud-generated HTTPS origin.
 - [ ] Verify the Laravel Cloud SSL certificate and HTTPS redirects.
 - [ ] Add both production origins to reCAPTCHA's allowed domains.
 - [ ] Confirm CORS accepts the Vercel frontend but rejects unrelated origins.
@@ -171,7 +168,7 @@ VITE_ANALYTICS_ENABLED=true
 ## Cutover
 
 - [ ] Deploy and validate the Laravel Cloud backend on its temporary domain.
-- [ ] Attach `api.billnatonio.photo` in Laravel Cloud and complete DNS/SSL checks.
+- [ ] Confirm the Laravel Cloud-generated HTTPS origin is active.
 - [ ] Update and deploy the Vercel frontend.
 - [ ] Smoke test API and admin traffic.
 - [ ] Only after verification, disable or remove the old Vercel backend project.

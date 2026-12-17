@@ -159,8 +159,8 @@ The import runs in one database transaction and rolls back if a row fails.
 After deployment:
 
 ```bash
-curl --fail https://api.billnatonio.photo/api/v1/homepage
-curl --fail https://api.billnatonio.photo/up
+curl --fail https://billnatonioapi.laravel.cloud/api/v1/homepage
+curl --fail https://billnatonioapi.laravel.cloud/up
 ```
 
 Also check in Filament:

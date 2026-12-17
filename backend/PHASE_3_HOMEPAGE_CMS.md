@@ -236,7 +236,7 @@ VITE_API_URL=http://localhost:8000
 
 **frontend/.env.production** (or Vercel production):
 ```
-VITE_API_URL=https://api.billnatonio.photo
+VITE_API_URL=https://billnatonioapi.laravel.cloud
 ```
 
 ---
@@ -337,8 +337,8 @@ return response()->json($content)
 - [ ] Deploy frontend to Vercel
 - [ ] Run migrations on production: `php artisan migrate --force`
 - [ ] Seed homepage content: `php artisan db:seed --class=HomepageSeeder`
-- [ ] Test API endpoint: `GET https://api.billnatonio.photo/api/v1/homepage`
-- [ ] Test Filament admin: `https://api.billnatonio.photo/admin`
+- [ ] Test API endpoint: `GET https://billnatonioapi.laravel.cloud/api/v1/homepage`
+- [ ] Test Filament admin: `https://billnatonioapi.laravel.cloud/admin`
 - [ ] Verify cache is working
 - [ ] Test homepage loads from API in production
 

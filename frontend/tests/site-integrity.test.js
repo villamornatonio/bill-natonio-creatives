@@ -93,6 +93,15 @@ test('production routes are explicit and unknown routes receive Vercel 404 handl
   assert.equal(config.headers.some((entry) => entry.source === '/(.*)'), true)
 })
 
+test('production CSP permits configurable Laravel Cloud API origins only', async () => {
+  const config = JSON.parse(await readFile(join(root, 'vercel.json'), 'utf8'))
+  const globalHeaders = config.headers.find((entry) => entry.source === '/(.*)').headers
+  const csp = globalHeaders.find((header) => header.key === 'Content-Security-Policy').value
+
+  assert.match(csp, /connect-src 'self' https:\/\/\*\.laravel\.cloud/)
+  assert.doesNotMatch(csp, /api\.billnatonio\.photo/)
+})
+
 test('homepage sections hidden by Filament are not considered visible', () => {
   const homepage = {
     sections: [
