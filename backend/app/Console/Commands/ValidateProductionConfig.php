@@ -29,8 +29,12 @@ class ValidateProductionConfig extends Command
         if (! config('app.key')) {
             $errors[] = 'APP_KEY is required.';
         }
-        if (config('database.default') !== 'pgsql' || ! config('database.connections.pgsql.url')) {
-            $errors[] = 'Production requires PostgreSQL via DB_URL.';
+        if (
+            config('database.default') !== 'pgsql'
+            || blank(env('DB_URL'))
+                && (blank(env('DB_HOST')) || blank(env('DB_DATABASE')))
+        ) {
+            $errors[] = 'Production requires PostgreSQL via DB_URL or DB_HOST and DB_DATABASE.';
         }
         if (! config('session.secure') || ! config('session.http_only')) {
             $errors[] = 'Secure, HTTP-only session cookies are required.';
@@ -64,11 +68,8 @@ class ValidateProductionConfig extends Command
         if (config('queue.default') !== 'sync' && ! env('HAS_QUEUE_WORKER')) {
             $errors[] = 'A non-sync queue requires a separately managed worker.';
         }
-        if (! config('app.cron_secret')) {
-            $errors[] = 'CRON_SECRET is required for Vercel scheduled maintenance.';
-        }
         if (config('cache.default') !== 'redis') {
-            $errors[] = 'CACHE_STORE must be redis so production cache and rate limits use Upstash.';
+            $errors[] = 'CACHE_STORE must be redis so production cache and rate limits are shared.';
         }
         if (! env('REDIS_URL') && ! env('REDIS_HOST')) {
             $errors[] = 'REDIS_URL or REDIS_HOST is required for Upstash Redis.';

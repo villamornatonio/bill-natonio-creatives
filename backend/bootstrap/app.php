@@ -25,7 +25,10 @@ return Application::configure(basePath: dirname(__DIR__))
         }
     })
     ->withSchedule(function (Schedule $schedule): void {
-        $schedule->command('analytics:prune')->dailyAt('03:30');
+        $schedule->command('analytics:prune')
+            ->dailyAt('03:30')
+            ->withoutOverlapping()
+            ->onOneServer();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

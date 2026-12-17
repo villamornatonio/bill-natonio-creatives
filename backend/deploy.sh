@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-echo "This release script is for CI or a persistent host, not a Vercel container startup."
+echo "This release script is for manual or CI deployments; Laravel Cloud runs its deploy commands directly."
 
 cd "$(dirname "$0")"
 

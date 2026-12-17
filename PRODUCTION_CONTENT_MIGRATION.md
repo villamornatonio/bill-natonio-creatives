@@ -48,7 +48,7 @@ Recommended:
 
 ```env
 APP_ENV=production
-APP_KEY=<same production Laravel key used by Vercel>
+APP_KEY=<same production Laravel key used by Laravel Cloud>
 DB_CONNECTION=pgsql
 DB_URL=<pooled or direct Supabase PostgreSQL URL>
 DB_SSLMODE=require
@@ -62,7 +62,7 @@ SUPABASE_STORAGE_URL=<public bucket URL>
 SUPABASE_STORAGE_ENDPOINT=<Supabase S3 endpoint>
 ```
 
-Use the same `APP_KEY` as the Vercel backend when user password hashes are
+Use the same `APP_KEY` as the Laravel Cloud backend when user password hashes are
 included.
 
 ## 3. Run migrations in production
@@ -75,7 +75,8 @@ php artisan migrate --force --isolated
 php artisan deploy:validate
 ```
 
-Do not run migrations from the Vercel container entrypoint.
+On Laravel Cloud, run migrations as a deploy command instead of from an
+application container entrypoint.
 
 ## 4. Export the local database snapshot
 

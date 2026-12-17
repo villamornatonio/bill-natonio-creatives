@@ -1,28 +1,50 @@
-# Vercel Deployment Checklist
+# Deployment Checklist
 
 ## Architecture
 
-- [ ] Create a Vercel project with `frontend/` as its root directory.
-- [ ] Create a separate Vercel project with `backend/` as its root directory.
-- [ ] Confirm the backend project detects `backend/vercel.json` and uses the
-      Container Service runtime.
-- [ ] Do not use the root directory or `docker-compose.yml` as a Vercel project.
+- Frontend: Vercel, using `frontend/` as the project root.
+- Backend: Laravel Cloud, using `backend/` as the application root directory.
+- Database: Supabase PostgreSQL initially, with Laravel Cloud-managed Postgres as
+  a future migration option.
+- Cache: Upstash Redis initially.
+- Uploads: Supabase Storage.
 
-## Frontend Vercel Environment
+Do not deploy the backend Docker image to Vercel; Laravel Cloud uses its native
+PHP runtime and the backend Vercel configuration has been removed.
 
-```env
-VITE_API_URL=https://api.billnatonio.photo
-VITE_SITE_URL=https://billnatonio.photo
-VITE_RECAPTCHA_SITE_KEY=<Google reCAPTCHA v3 public site key>
-VITE_ANALYTICS_ENABLED=true
+## Laravel Cloud Application
+
+- [ ] Create a Laravel Cloud application from the Git repository.
+- [ ] Select `backend/` as the monorepo root directory.
+- [ ] Select PHP 8.4 to match the production image used during local validation.
+- [ ] Enable the Scheduler on the App cluster after the first deploy.
+- [ ] Configure `/up` as the startup/readiness health check path.
+- [ ] Add `api.billnatonio.photo` as the production custom domain.
+
+Build command:
+
+```sh
+composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
+npm ci --audit false
+npm run build
+php artisan optimize
 ```
 
-- [ ] The API URL uses HTTPS and matches the deployed backend origin.
-- [ ] The site URL is the final canonical frontend domain.
-- [ ] The production build is run with the actual site key; the build intentionally
-      fails when required values are absent.
+Deploy command:
 
-## Backend Vercel Environment
+```sh
+php artisan migrate --force --isolated
+php artisan deploy:validate
+```
+
+The deploy command runs after the build and before the new release receives
+traffic. The app's migrations are safe to repeat and `--isolated` prevents
+concurrent migration processes.
+
+## Backend Environment
+
+Use [backend/.env.production.example](backend/.env.production.example) as the
+operator checklist. Laravel Cloud should have:
 
 ```env
 APP_NAME="Bill Natonio Creatives"
@@ -36,7 +58,7 @@ FRONTEND_PRODUCTION_URL=https://billnatonio.photo
 TRUSTED_PROXIES=*
 
 DB_CONNECTION=pgsql
-DB_URL=<pooled Supabase PostgreSQL URL>
+DB_URL=<Supabase pooled PostgreSQL URL>
 DB_SSLMODE=require
 
 CACHE_STORE=redis
@@ -49,12 +71,7 @@ SESSION_EXPIRE_ON_CLOSE=true
 QUEUE_CONNECTION=sync
 
 REDIS_CLIENT=phpredis
-REDIS_URL=<rediss://default:<password>@<Upstash-endpoint>:6379>
-REDIS_PORT=6379
-REDIS_USERNAME=default
-REDIS_PASSWORD=<Upstash password if REDIS_URL is not used>
-REDIS_DB=0
-REDIS_CACHE_DB=1
+REDIS_URL=<Upstash rediss URL>
 
 GALLERY_DISK=supabase
 LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK=supabase
@@ -66,122 +83,104 @@ SUPABASE_STORAGE_URL=<public bucket URL>
 SUPABASE_STORAGE_ENDPOINT=<Supabase S3 endpoint>
 
 RECAPTCHA_SECRET_KEY=<Google reCAPTCHA v3 secret>
-RECAPTCHA_MINIMUM_SCORE=0.5
-RECAPTCHA_ACTION=contact
-
-MAIL_MAILER=<real provider, such as smtp, resend, or postmark>
-MAIL_HOST=<provider host when using SMTP>
-MAIL_PORT=<provider port>
-MAIL_USERNAME=<provider username>
-MAIL_PASSWORD=<provider password>
-MAIL_TIMEOUT=10
+MAIL_MAILER=<real provider>
 MAIL_FROM_ADDRESS=<verified sender address>
 MAIL_FROM_NAME="Bill Natonio Creatives"
-MAIL_ADMIN_ADDRESS=<admin notification address>
+MAIL_ADMIN_ADDRESS=<notification address>
 
 LOG_CHANNEL=stderr
 LOG_LEVEL=warning
-CRON_SECRET=<private Vercel Cron bearer token>
 READINESS_TOKEN=<private readiness token>
 ANALYTICS_RETENTION_DAYS=90
-
-INITIAL_ADMIN_NAME="Bill Natonio"
-INITIAL_ADMIN_EMAIL=<production admin email>
-INITIAL_ADMIN_PASSWORD=<unique initial password>
 ```
 
-- [ ] `APP_KEY` is stable across deployments and differs between Production and
-      Preview unless Preview intentionally shares encrypted state.
-- [ ] `CRON_SECRET` is configured for Vercel Cron to authorize
-      `/api/cron/analytics-prune`.
-- [ ] `TRUSTED_PROXIES=*` is used only because the backend is behind Vercel's
-      trusted ingress. If a different proxy arrangement is used, set explicit
-      trusted addresses instead.
-- [ ] Supabase Storage bucket is public for portfolio/homepage images.
-- [ ] Supabase Storage CORS permits the backend origin for uploads; public URLs
-      remain readable by the frontend.
-- [ ] Create an Upstash Redis database and copy its `rediss://` connection URL.
-- [ ] Set `CACHE_STORE=redis`. Laravel cache and login/contact throttling use
-      Upstash; sessions remain in Supabase PostgreSQL.
-- [ ] Verify a real 20 MB image upload after deployment; the application limit is
-      20 MB and PHP accepts 24 MB with a 28 MB POST request ceiling.
+- [ ] Keep `APP_KEY` stable across deployments. If user imports include
+      password hashes, use the same key as the source environment.
+- [ ] Confirm Supabase permits connections from Laravel Cloud and that the
+      pooled connection URL is used.
+- [ ] Confirm Upstash permits TLS connections through `REDIS_URL`.
+- [ ] Keep the public frontend origin in `FRONTEND_PRODUCTION_URL`.
+- [ ] Keep secrets in Laravel Cloud's environment settings, never in Git.
+
+If a Laravel Cloud Postgres database or Valkey cache is attached later, Cloud
+injects its connection variables. Remove the corresponding `DB_URL` or
+`REDIS_URL` override so the injected `DB_*` or `REDIS_*` values can be used.
+
+## Native Scheduler and Queues
+
+- [ ] Verify `php artisan schedule:list` reports `analytics:prune` at 03:30 UTC.
+- [ ] Enable the Laravel Cloud scheduler; it runs Laravel's scheduler once per
+      minute and replaces the old Vercel HTTP cron endpoint.
+- [ ] Keep `QUEUE_CONNECTION=sync` while the app has no asynchronous jobs.
+- [ ] If queued jobs are introduced, set up a Laravel Cloud managed queue or a
+      database queue worker and configure `HAS_QUEUE_WORKER=true`.
+
+## Frontend Vercel Environment
+
+Keep the existing Vercel frontend project rooted at `frontend/`:
+
+```env
+VITE_API_URL=https://api.billnatonio.photo
+VITE_SITE_URL=https://billnatonio.photo
+VITE_RECAPTCHA_SITE_KEY=<Google reCAPTCHA v3 public site key>
+VITE_ANALYTICS_ENABLED=true
+```
+
+- [ ] Update `VITE_API_URL` before the frontend production build if the Laravel
+      Cloud temporary URL is used for smoke testing.
+- [ ] Redeploy the frontend after pointing `api.billnatonio.photo` to Laravel
+      Cloud.
 
 ## Database and First Admin
 
-- [ ] Run migrations once from a trusted release/CI environment:
-
-```bash
-php artisan deploy:validate --skip-connectivity
-php artisan migrate --force --isolated
-php artisan deploy:validate
-```
-
-- [ ] Provision the first production admin with a unique password.
-- [ ] Set `INITIAL_ADMIN_EMAIL` and `INITIAL_ADMIN_PASSWORD`, then run the
-      idempotent initial seed:
-
-```bash
-php artisan db:seed --class=DatabaseSeeder --force
-```
-
-- [ ] Remove `INITIAL_ADMIN_PASSWORD` from Vercel after the seed succeeds.
-- [ ] The seeder creates/updates homepage settings, homepage sections, galleries,
-      sample gallery images, and the explicitly configured initial admin.
-- [ ] Re-running the default seed preserves existing IDs and avoids duplicate
-      homepage/gallery rows; snapshot import remains the preferred choice when
-      copying your exact local content.
-- [ ] Remove or rotate any default/local admin credential.
-- [ ] Do not run migrations in the container entrypoint.
+- [ ] Let the Laravel Cloud deploy command run migrations once.
+- [ ] Set `INITIAL_ADMIN_EMAIL` and `INITIAL_ADMIN_PASSWORD` temporarily.
+- [ ] Run `php artisan db:seed --class=DatabaseSeeder --force` from Laravel
+      Cloud's command console.
+- [ ] Remove `INITIAL_ADMIN_PASSWORD` after the seed succeeds.
 - [ ] Do not use SQLite in production.
+- [ ] Do not run seeding on every deployment.
 
 ## Domains and DNS
 
-- [ ] Point `billnatonio.photo` to the frontend Vercel project.
-- [ ] Point `api.billnatonio.photo` to the backend Vercel container project.
-- [ ] Enable HTTPS redirects and verify both domains before changing canonical URLs.
+- [ ] Keep `billnatonio.photo` on Vercel.
+- [ ] Point `api.billnatonio.photo` to Laravel Cloud using the origin records
+      shown in Laravel Cloud's domain settings.
+- [ ] Verify the Laravel Cloud SSL certificate and HTTPS redirects.
 - [ ] Add both production origins to reCAPTCHA's allowed domains.
-- [ ] Update `FRONTEND_PRODUCTION_URL` if the final domain differs.
+- [ ] Confirm CORS accepts the Vercel frontend but rejects unrelated origins.
 
 ## Release Verification
 
 - [ ] Frontend: `npm test` passes.
-- [ ] Frontend: production `npm run build` passes with real variables.
+- [ ] Frontend: production `npm run build` passes with production variables.
 - [ ] Backend: `php artisan test` passes.
-- [ ] Backend: `php artisan deploy:validate` passes against production services.
-- [ ] Docker image builds successfully in Docker Desktop or Vercel.
+- [ ] Laravel Cloud build and deploy commands complete successfully.
 - [ ] `GET /up` returns 200.
 - [ ] Private `GET /api/ready` returns 200 with the readiness token.
+- [ ] The Laravel Cloud scheduler lists and runs `analytics:prune`.
 - [ ] Admin login succeeds and failed attempts are throttled.
-- [ ] Create a test booking, add a deposit/payment, and verify paid and remaining
-      balance values.
-- [ ] Verify the Revenue page totals match the payment records.
-- [ ] Verify pricing packages render on the homepage and remain independently
-      hideable from private bookings.
-- [ ] Homepage, galleries, uploads, contact submission, and both emails work.
-- [ ] Vercel Cron endpoint executes with the configured bearer token.
-- [ ] `/services`, `/faq`, `/privacy-policy`, and `/terms` have correct raw HTML
-      titles, canonical URLs, Open Graph metadata, and status 200.
-- [ ] An unknown route returns Vercel's real 404 status.
-- [ ] `/500` and `/maintenance` are `noindex`.
-- [ ] Social previews show `images/og-image.png`.
-- [ ] Test a real mobile viewport and keyboard navigation in the gallery.
+- [ ] Homepage, galleries, Filament upload, contact submission, and both emails
+      work.
+- [ ] A real 20 MB upload succeeds.
+- [ ] API and admin response times improve from the Vercel container baseline.
+- [ ] `/services`, `/faq`, `/privacy-policy`, and `/terms` retain correct SEO
+      metadata.
+- [ ] Unknown frontend routes still return Vercel's 404 response.
 
-## Initial Content Migration
+## Cutover
 
-- [ ] Back up the production database and Supabase Storage bucket.
-- [ ] Follow [PRODUCTION_CONTENT_MIGRATION.md](./PRODUCTION_CONTENT_MIGRATION.md).
-- [ ] Export local content and optionally users.
-- [ ] Confirm the snapshot includes bookings, payment records, and pricing
-      packages when an exact business-data copy is intended.
-- [ ] Run `site:sync-media` before importing database paths.
-- [ ] Run the production import in one transaction from trusted CI/release tooling.
-- [ ] Delete the snapshot file after verification.
+- [ ] Deploy and validate the Laravel Cloud backend on its temporary domain.
+- [ ] Attach `api.billnatonio.photo` in Laravel Cloud and complete DNS/SSL checks.
+- [ ] Update and deploy the Vercel frontend.
+- [ ] Smoke test API and admin traffic.
+- [ ] Only after verification, disable or remove the old Vercel backend project.
 
 ## Current Performance Baseline
 
 - JavaScript: approximately 96 KB uncompressed, 35 KB gzip.
 - CSS: approximately 12.5 KB uncompressed, 3.5 KB gzip.
-- Full frontend `dist`: approximately 340 KB after removing unused assets.
+- Full frontend `dist`: approximately 340 KB.
 - Homepage API payload: approximately 8.6 KB with shared caching.
 - Gallery/homepage uploads: resized to a maximum 2400 px; cover images to 1600 px.
 - Homepage API response: 60-second browser cache, 300-second shared cache, and

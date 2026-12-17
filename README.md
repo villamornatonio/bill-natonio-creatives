@@ -7,7 +7,7 @@ A full-stack photography portfolio platform built with Laravel, Vue 3, and Filam
 This is a premium, modern, responsive photography portfolio website for Bill Natonio Photography based in Auckland, New Zealand. The website showcases photography work professionally, attracts potential clients, and provides a complete content management system.
 
 **Tech Stack:**
-- **Backend:** Laravel 11, PHP 8.3, Filament 3
+- **Backend:** Laravel 13, PHP 8.3+, Filament 5
 - **Frontend:** Vue 3, Vite, Tailwind CSS
 - **Database:** PostgreSQL (via Supabase or Docker)
 - **Image Storage:** Supabase Storage
@@ -202,15 +202,16 @@ The website follows a premium, editorial aesthetic inspired by the Bill Natonio 
 All services run in Docker Compose:
 - PostgreSQL (local database)
 - Database-backed cache and sessions, matching production
-- FrankenPHP/Caddy Laravel backend, matching the Vercel container runtime
+- PHP 8.4 FPM behind Nginx for Laravel Cloud-style local development
 - Vue frontend dev server
 - Mailpit SMTP inbox
 - Scheduler process for the same Laravel scheduled tasks
 
-The local stack deliberately uses the same FrankenPHP/Caddy image and Laravel
-runtime configuration as the Vercel backend. It uses database-backed sessions
-and shared cache-compatible state, externalized mail, and upload URLs while
-keeping Supabase and HTTPS as the documented local differences.
+The local stack uses PHP 8.4 FPM behind Nginx, matching Laravel Cloud's
+managed PHP application model while remaining fully Dockerized.
+Production runs the Laravel backend on Laravel Cloud's native PHP runtime.
+Local and production still share database-backed sessions, externalized mail,
+and object-storage upload URLs.
 
 The Docker runtime allows image uploads up to 20 MB per file. A native `php`
 installation may use a lower `upload_max_filesize`; use `./start.sh` for the
@@ -240,8 +241,8 @@ Intentional local-only differences:
          │ API Calls
          ↓
 ┌──────────────────────────┐
-│  Vercel Container       │  Backend API + Filament
-│  FrankenPHP + Caddy     │
+│  Laravel Cloud          │  Backend API + Filament
+│  Managed PHP runtime    │
 └────────┬─────────────────┘
          │
          ├─→ Supabase PostgreSQL (Database)
@@ -251,24 +252,22 @@ Intentional local-only differences:
 
 **Rationale:**
 - Vercel hosts the static frontend as a standard Vite project
-- Vercel Container Services host Laravel/Filament with FrankenPHP and Caddy
-- Stateless function instances use external database/cache/session/object storage
+- Laravel Cloud hosts Laravel/Filament on its native managed PHP runtime
+- Cloud replicas use external database/cache/session/object storage
 - Separation enables independent scaling and deployment
 
-Create two Vercel projects:
+Create two deployments:
 
-1. Frontend project with `frontend/` as its root.
-2. Backend project with `backend/` as its root, using its `vercel.json`,
-   FrankenPHP `Dockerfile`, and container-service runtime.
+1. Vercel frontend project with `frontend/` as its root.
+2. Laravel Cloud backend application with `backend/` as its root directory.
 
 The backend is intentionally stateless. It uses Supabase PostgreSQL for durable
-application state and sessions, Upstash Redis for cache/rate limits, and Supabase Storage for
-Filament uploads. Vercel Cron calls the authenticated analytics-prune endpoint;
-the project uses a synchronous queue because no durable asynchronous worker is
-assumed. If asynchronous jobs are added later, move them to Vercel Queues rather
-than starting `queue:work` in the container.
+application state and sessions, Upstash Redis for cache/rate limits, and
+Supabase Storage for Filament uploads. Laravel Cloud's Scheduler runs
+`analytics:prune` through Laravel's native schedule. The project currently uses
+the synchronous queue because it has no asynchronous jobs.
 
-Backend Vercel environment variables must include:
+Backend Laravel Cloud environment variables must include:
 
 ```env
 APP_ENV=production
@@ -296,27 +295,36 @@ RECAPTCHA_SECRET_KEY=<server-secret>
 FRONTEND_PRODUCTION_URL=https://billnatonio.photo
 MAIL_MAILER=<real-mail-provider>
 LOG_CHANNEL=stderr
-CRON_SECRET=<vercel-cron-secret>
 READINESS_TOKEN=<private-health-token>
 INITIAL_ADMIN_EMAIL=<initial-admin-email>
 INITIAL_ADMIN_PASSWORD=<one-time-initial-password>
 ```
 
-Vercel Cron uses the `CRON_SECRET` as the bearer token for
-`/api/cron/analytics-prune`. The `/api/ready` endpoint requires
-`READINESS_TOKEN` in the `X-Readiness-Token` header and intentionally returns
-404 without it.
+Laravel Cloud's Scheduler runs the task defined in `bootstrap/app.php`; no
+public cron endpoint or bearer secret is required. The `/api/ready` endpoint
+requires `READINESS_TOKEN` in the `X-Readiness-Token` header and intentionally
+returns 404 without it.
 
 Before the first release, run migrations and seed/provision the first admin from
 a trusted CI/release environment:
 
 ```bash
-php artisan deploy:validate
 php artisan migrate --force --isolated
-php artisan db:seed --class=DatabaseSeeder --force
+php artisan deploy:validate
 ```
 
-After the first successful seed, remove `INITIAL_ADMIN_PASSWORD` from Vercel.
+On Laravel Cloud, configure these as deploy commands instead of running them
+inside a container entrypoint. Build the application with:
+
+```sh
+composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
+npm ci --audit false
+npm run build
+php artisan optimize
+```
+
+After the first successful seed, remove `INITIAL_ADMIN_PASSWORD` from Laravel
+Cloud.
 `DatabaseSeeder` is idempotent and creates/updates the initial admin only when
 `INITIAL_ADMIN_EMAIL` and `INITIAL_ADMIN_PASSWORD` are explicitly configured.
 For an exact copy of local edits and uploads, follow
@@ -346,8 +354,9 @@ instead of a catch-all 200 response. Production headers include CSP,
 anti-framing, MIME-sniffing, permissions, and referrer policies.
 
 The complete, operator-ready checklist is available at
-[DEPLOYMENT_CHECKLIST.md](./DEPLOYMENT_CHECKLIST.md), including every frontend
-and backend environment variable, domain setup, migration order, and smoke test.
+[DEPLOYMENT_CHECKLIST.md](./DEPLOYMENT_CHECKLIST.md), including the Laravel
+Cloud build/deploy commands, scheduler setup, environment variables, domain
+setup, cutover order, and smoke tests.
 
 ### Bookings and pricing
 

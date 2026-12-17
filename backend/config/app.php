@@ -55,7 +55,11 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
     'readiness_token' => env('READINESS_TOKEN'),
-    'cron_secret' => env('CRON_SECRET'),
+    'initial_admin' => [
+        'name' => env('INITIAL_ADMIN_NAME', 'Admin'),
+        'email' => env('INITIAL_ADMIN_EMAIL'),
+        'password' => env('INITIAL_ADMIN_PASSWORD'),
+    ],
 
     /*
     |--------------------------------------------------------------------------

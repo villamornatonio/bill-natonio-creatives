@@ -73,6 +73,12 @@
     gap: 1rem;
 }
 
+.visitor-insights-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
 .visitor-insights-card {
     min-width: 0;
     border: 1px solid rgb(226 232 240);
@@ -313,6 +319,7 @@
 
 @media (max-width: 900px) {
     .visitor-insights-stats,
+    .visitor-insights-grid,
     .visitor-insights-tables {
         grid-template-columns: 1fr;
     }

@@ -6,7 +6,6 @@ use App\Http\Controllers\Api\HomepageController;
 use App\Http\Controllers\Api\ContactMessageController;
 use App\Http\Controllers\Api\AnalyticsController;
 use App\Http\Controllers\ReadinessController;
-use App\Http\Controllers\CronController;
 
 /*
 |--------------------------------------------------------------------------
@@ -24,8 +23,6 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 });
 
 Route::get('/ready', ReadinessController::class);
-Route::get('/cron/analytics-prune', [CronController::class, 'pruneAnalytics'])
-    ->middleware('throttle:10,1');
 
 // Public API routes
 Route::prefix('v1')->group(function () {

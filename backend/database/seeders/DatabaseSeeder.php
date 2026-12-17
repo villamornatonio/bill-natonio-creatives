@@ -16,16 +16,16 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // $this->call(HomepageSeeder::class);
+        $this->call(HomepageSeeder::class);
 
-        $email = (string) env('INITIAL_ADMIN_EMAIL');
-        $password = (string) env('INITIAL_ADMIN_PASSWORD');
+        $email = (string) (config('app.initial_admin.email') ?: getenv('INITIAL_ADMIN_EMAIL'));
+        $password = (string) (config('app.initial_admin.password') ?: getenv('INITIAL_ADMIN_PASSWORD'));
 
         if ($email !== '' && $password !== '') {
             User::updateOrCreate(
                 ['email' => strtolower($email)],
                 [
-                    'name' => (string) env('INITIAL_ADMIN_NAME', 'Admin'),
+                    'name' => (string) (config('app.initial_admin.name') ?: getenv('INITIAL_ADMIN_NAME') ?: 'Admin'),
                     'password' => Hash::make($password),
                     'email_verified_at' => now(),
                 ],
