@@ -11,6 +11,7 @@ class ValidateProductionConfig extends Command
 {
     protected $signature = 'deploy:validate
         {--skip-connectivity : Validate configuration without connecting to external services}';
+
     protected $description = 'Validate required production Laravel deployment configuration';
 
     public function handle(): int
@@ -44,6 +45,9 @@ class ValidateProductionConfig extends Command
         }
         if (config('filesystems.gallery_disk') !== 'supabase') {
             $errors[] = 'GALLERY_DISK must be supabase in production.';
+        }
+        if (config('filesystems.livewire_temporary_upload_disk') !== 'supabase') {
+            $errors[] = 'LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK must be supabase in production.';
         }
         foreach ([
             'key' => config('filesystems.disks.supabase.key'),
@@ -82,7 +86,7 @@ class ValidateProductionConfig extends Command
                 Cache::pull('deploy-readiness');
                 Storage::disk('supabase')->exists('__readiness_probe__');
             } catch (\Throwable $exception) {
-                $errors[] = 'Dependency check failed: ' . $exception->getMessage();
+                $errors[] = 'Dependency check failed: '.$exception->getMessage();
             }
         }
 

@@ -28,6 +28,11 @@ composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
 npm ci --audit false
 npm run build
 php artisan optimize
+cat > /usr/local/etc/php/conf.d/99-uploads.ini <<'EOF'
+upload_max_filesize=24M
+post_max_size=28M
+max_file_uploads=50
+EOF
 ```
 
 Deploy command:
@@ -77,8 +82,8 @@ GALLERY_DISK=supabase
 LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK=supabase
 SUPABASE_STORAGE_KEY=<Supabase S3 access key>
 SUPABASE_STORAGE_SECRET=<Supabase S3 secret>
-SUPABASE_STORAGE_REGION=auto
-SUPABASE_STORAGE_BUCKET=bill-natonio
+SUPABASE_STORAGE_REGION=<Supabase S3 region>
+SUPABASE_STORAGE_BUCKET=billnatonio
 SUPABASE_STORAGE_URL=<public bucket URL>
 SUPABASE_STORAGE_ENDPOINT=<Supabase S3 endpoint>
 

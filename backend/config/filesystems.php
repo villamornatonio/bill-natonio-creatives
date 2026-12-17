@@ -15,6 +15,7 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
     'gallery_disk' => env('GALLERY_DISK', 'public'),
+    'livewire_temporary_upload_disk' => env('LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK'),
 
     /*
     |--------------------------------------------------------------------------
@@ -65,7 +66,7 @@ return [
             'driver' => 's3',
             'key' => env('SUPABASE_STORAGE_KEY'),
             'secret' => env('SUPABASE_STORAGE_SECRET'),
-            'region' => env('SUPABASE_STORAGE_REGION', 'auto'),
+            'region' => env('SUPABASE_STORAGE_REGION', 'ap-northeast-1'),
             'bucket' => env('SUPABASE_STORAGE_BUCKET', 'billnatonio'),
             'url' => env('SUPABASE_STORAGE_URL'),
             'endpoint' => env('SUPABASE_STORAGE_ENDPOINT'),

@@ -321,6 +321,11 @@ composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
 npm ci --audit false
 npm run build
 php artisan optimize
+cat > /usr/local/etc/php/conf.d/99-uploads.ini <<'EOF'
+upload_max_filesize=24M
+post_max_size=28M
+max_file_uploads=50
+EOF
 ```
 
 After the first successful seed, remove `INITIAL_ADMIN_PASSWORD` from Laravel
